@@ -1,6 +1,16 @@
 from database.db import get_connection
 
 
+def ensure_column(cursor, table_name, column_name, column_def):
+    cursor.execute(f"PRAGMA table_info({table_name})")
+    columns = [row[1] for row in cursor.fetchall()]
+
+    if column_name not in columns:
+        cursor.execute(
+            f"ALTER TABLE {table_name} ADD COLUMN {column_name} {column_def}"
+        )
+
+
 def create_tables():
     conn = get_connection()
     cursor = conn.cursor()
@@ -62,9 +72,16 @@ def create_tables():
         telegram_id INTEGER NOT NULL,
         username TEXT,
         first_name TEXT,
+        game_code TEXT,
+        seller_id INTEGER,
+        seller_name TEXT,
         registered_at TEXT DEFAULT CURRENT_TIMESTAMP
     )
     """)
+
+    ensure_column(cursor, "registrations", "game_code", "TEXT")
+    ensure_column(cursor, "registrations", "seller_id", "INTEGER")
+    ensure_column(cursor, "registrations", "seller_name", "TEXT")
 
     conn.commit()
     conn.close()
@@ -338,7 +355,28 @@ def set_setting(key, value):
 
 # REGISTRATIONS
 
-def add_registration(telegram_id, username, first_name):
+def get_seller_data_by_code(game_code):
+    code_row = get_code(game_code)
+
+    if not code_row:
+        return None, "невідомо"
+
+    seller_id = code_row["created_by"]
+
+    if not seller_id:
+        return None, "невідомо"
+
+    seller = get_user(seller_id)
+
+    if not seller:
+        return seller_id, str(seller_id)
+
+    return seller_id, seller["first_name"] or str(seller_id)
+
+
+def add_registration(telegram_id, username, first_name, game_code):
+    seller_id, seller_name = get_seller_data_by_code(game_code)
+
     conn = get_connection()
     cursor = conn.cursor()
 
@@ -346,13 +384,19 @@ def add_registration(telegram_id, username, first_name):
     INSERT INTO registrations (
         telegram_id,
         username,
-        first_name
+        first_name,
+        game_code,
+        seller_id,
+        seller_name
     )
-    VALUES (?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?)
     """, (
         telegram_id,
         username,
         first_name,
+        game_code,
+        seller_id,
+        seller_name,
     ))
 
     conn.commit()

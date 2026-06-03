@@ -57,6 +57,7 @@ async def customer_code_handler(update: Update, context: ContextTypes.DEFAULT_TY
         telegram_id=user.id,
         username=user.username,
         first_name=user.first_name,
+        game_code=text,
     )
 
     await message.reply_text(
