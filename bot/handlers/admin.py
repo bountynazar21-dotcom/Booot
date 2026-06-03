@@ -2,6 +2,10 @@ from telegram import Update
 from telegram.ext import ContextTypes
 
 from bot.services.roles import is_admin
+from bot.services.excel_export import (
+    export_today_registrations,
+    export_all_registrations,
+)
 from database.models import (
     add_prize_stock,
     create_or_update_user,
@@ -275,3 +279,45 @@ async def prizes_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     text += "\n".join([f"🎁 {row['name']}: {row['stock']} шт." for row in prizes])
 
     await message.reply_text(text)
+
+
+async def registrations_today_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user = update.effective_user
+    message = update.message
+
+    if not user or not message:
+        return
+
+    if not is_admin(user.id):
+        await message.reply_text("⛔ Тільки для адміна")
+        return
+
+    file_path = export_today_registrations()
+
+    with open(file_path, "rb") as file:
+        await message.reply_document(
+            document=file,
+            filename="registrations_today.xlsx",
+            caption="📊 Реєстрації за сьогодні",
+        )
+
+
+async def registrations_all_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user = update.effective_user
+    message = update.message
+
+    if not user or not message:
+        return
+
+    if not is_admin(user.id):
+        await message.reply_text("⛔ Тільки для адміна")
+        return
+
+    file_path = export_all_registrations()
+
+    with open(file_path, "rb") as file:
+        await message.reply_document(
+            document=file,
+            filename="registrations_all.xlsx",
+            caption="📊 Реєстрації за весь час",
+        )

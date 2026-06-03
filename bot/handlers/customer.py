@@ -7,6 +7,7 @@ from bot.services.game_flow import send_game_result
 from bot.services.prize_logic import build_round
 from bot.services.subscription import is_user_subscribed
 from database.models import (
+    add_registration,
     create_play,
     get_code,
     get_user,
@@ -51,6 +52,12 @@ async def customer_code_handler(update: Update, context: ContextTypes.DEFAULT_TY
         return
 
     set_user_code(user.id, text)
+
+    add_registration(
+        telegram_id=user.id,
+        username=user.username,
+        first_name=user.first_name,
+    )
 
     await message.reply_text(
         "✅ Код прийнято!\n\nПідпишись на канал і починай гру:",

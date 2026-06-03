@@ -24,6 +24,9 @@ from bot.handlers import (
     add_prize_handler,
     prizes_handler,
 
+    registrations_today_handler,
+    registrations_all_handler,
+
     check_subscription_handler,
     customer_code_handler,
 
@@ -42,63 +45,32 @@ def main():
     app = Application.builder().token(BOT_TOKEN).build()
 
     # ===== START =====
-
-    app.add_handler(
-        CommandHandler("start", start_handler)
-    )
+    app.add_handler(CommandHandler("start", start_handler))
 
     # ===== ADMIN =====
+    app.add_handler(CommandHandler("add_seller", add_seller_handler))
+    app.add_handler(CommandHandler("add_sellers", add_sellers_handler))
+    app.add_handler(CommandHandler("remove_seller", remove_seller_handler))
 
-    app.add_handler(
-        CommandHandler("add_seller", add_seller_handler)
-    )
+    app.add_handler(CommandHandler("stats", stats_handler))
 
-    app.add_handler(
-        CommandHandler("add_sellers", add_sellers_handler)
-    )
+    app.add_handler(CommandHandler("set_chance", set_chance_handler))
+    app.add_handler(CommandHandler("chance", chance_handler))
 
-    app.add_handler(
-        CommandHandler("remove_seller", remove_seller_handler)
-    )
+    # ===== GIFTS / PRIZES =====
+    app.add_handler(CommandHandler("set_prize", set_prize_handler))
+    app.add_handler(CommandHandler("add_prize", add_prize_handler))
+    app.add_handler(CommandHandler("prizes", prizes_handler))
 
-    app.add_handler(
-        CommandHandler("stats", stats_handler)
-    )
-
-    app.add_handler(
-        CommandHandler("set_chance", set_chance_handler)
-    )
-
-    app.add_handler(
-        CommandHandler("chance", chance_handler)
-    )
-
-    # ===== ПОДАРУНКИ =====
-
-    app.add_handler(
-        CommandHandler("set_prize", set_prize_handler)
-    )
-
-    app.add_handler(
-        CommandHandler("add_prize", add_prize_handler)
-    )
-
-    app.add_handler(
-        CommandHandler("prizes", prizes_handler)
-    )
+    # ===== EXCEL REPORTS =====
+    app.add_handler(CommandHandler("registrations_today", registrations_today_handler))
+    app.add_handler(CommandHandler("registrations_all", registrations_all_handler))
 
     # ===== SELLER =====
-
-    app.add_handler(
-        CommandHandler("make_code", make_code_handler)
-    )
-
-    app.add_handler(
-        CommandHandler("make_codes", make_codes_handler)
-    )
+    app.add_handler(CommandHandler("make_code", make_code_handler))
+    app.add_handler(CommandHandler("make_codes", make_codes_handler))
 
     # ===== CALLBACKS =====
-
     app.add_handler(
         CallbackQueryHandler(
             check_subscription_handler,
@@ -113,8 +85,7 @@ def main():
         )
     )
 
-    # ===== CUSTOMER =====
-
+    # ===== CUSTOMER TEXT CODE =====
     app.add_handler(
         MessageHandler(
             filters.TEXT & ~filters.COMMAND,

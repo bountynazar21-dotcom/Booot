@@ -56,6 +56,16 @@ def create_tables():
     )
     """)
 
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS registrations (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        telegram_id INTEGER NOT NULL,
+        username TEXT,
+        first_name TEXT,
+        registered_at TEXT DEFAULT CURRENT_TIMESTAMP
+    )
+    """)
+
     conn.commit()
     conn.close()
 
@@ -324,3 +334,55 @@ def set_setting(key, value):
 
     conn.commit()
     conn.close()
+
+
+# REGISTRATIONS
+
+def add_registration(telegram_id, username, first_name):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+    INSERT INTO registrations (
+        telegram_id,
+        username,
+        first_name
+    )
+    VALUES (?, ?, ?)
+    """, (
+        telegram_id,
+        username,
+        first_name,
+    ))
+
+    conn.commit()
+    conn.close()
+
+
+def get_all_registrations():
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    rows = cursor.execute("""
+    SELECT *
+    FROM registrations
+    ORDER BY registered_at DESC
+    """).fetchall()
+
+    conn.close()
+    return rows
+
+
+def get_today_registrations():
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    rows = cursor.execute("""
+    SELECT *
+    FROM registrations
+    WHERE date(registered_at) = date('now')
+    ORDER BY registered_at DESC
+    """).fetchall()
+
+    conn.close()
+    return rows
