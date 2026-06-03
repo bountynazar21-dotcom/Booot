@@ -12,6 +12,3 @@ ADMIN_IDS = [
     for x in os.getenv("ADMIN_IDS", "").split(",")
     if x.strip().isdigit()
 ]
-
-MAX_WINNERS = int(os.getenv("MAX_WINNERS", "200"))
-MAX_PLAYS = int(os.getenv("MAX_PLAYS", "30000"))
